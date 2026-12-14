@@ -42,3 +42,8 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+
+
+[tool.ruff.lint.isort]
+known-first-party = ["wintrace", "scripts"]
+known-third-party = ["pytest", "psutil", "pydantic", "pydantic_settings", "fastapi", "starlette", "httpx", "numpy", "pandas", "jinja2", "uvicorn", "win32evtlog", "pywintypes", "win32api", "win32con"]
