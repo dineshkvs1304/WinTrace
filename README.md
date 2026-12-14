@@ -1,5 +1,7 @@
 # WinTrace
 
+[![WinTrace CI](https://github.com/dineshkvs1304/WinTrace/actions/workflows/ci.yml/badge.svg)](https://github.com/dineshkvs1304/WinTrace/actions/workflows/ci.yml)
+
 A Windows performance monitoring and diagnostics tool built with Python, C++, Win32 APIs, ETW, FastAPI and SQLite.
 
 WinTrace collects system telemetry, identifies resource pressure, analyzes Windows reliability events and provides evidence-based optimization recommendations through an interactive dashboard.
