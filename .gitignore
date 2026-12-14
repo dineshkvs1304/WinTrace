@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -58,4 +58,3 @@ Desktop.ini
 coverage.xml
 test-results.xml
 *.exp
-/WinTrace/
