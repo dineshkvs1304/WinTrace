@@ -1,0 +1,9 @@
+﻿psutil
+pywin32
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+numpy
+pandas
+jinja2

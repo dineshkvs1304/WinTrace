@@ -1,0 +1,115 @@
+﻿name: WinTrace CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wintrace-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Windows Build and Verification
+    runs-on: windows-2022
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-lock.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-lock.txt
+          python -m pip check
+
+      - name: Compile native Windows collector
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          if not exist native\bin mkdir native\bin
+          cl.exe /nologo /std:c++17 /EHsc /O2 /W4 /MT /D_WIN32_WINNT=0x0A00 /I native\include native\src\main.cpp native\src\system_metrics.cpp /Fe:native\bin\wintrace-native.exe /link Psapi.lib
+          if errorlevel 1 exit /b 1
+
+      - name: Verify native collector
+        shell: pwsh
+        run: |
+          & ".\native\bin\wintrace-native.exe" --version
+          if ($LASTEXITCODE -ne 0) {
+              throw "Native version check failed"
+          }
+
+          $output = & ".\native\bin\wintrace-native.exe"
+          if ($LASTEXITCODE -ne 0) {
+              throw "Native collection failed"
+          }
+
+          $metrics = $output | ConvertFrom-Json
+
+          if ($metrics.total_memory_bytes -le 0) {
+              throw "Invalid native memory metrics"
+          }
+
+          if ($metrics.logical_processors -le 0) {
+              throw "Invalid native processor metrics"
+          }
+
+          Write-Host "Native collector verification passed"
+
+      - name: Lint Python source
+        run: python -m ruff check .
+
+      - name: Verify Python formatting
+        run: python -m ruff format --check .
+
+      - name: Run static type checking
+        run: python -m mypy wintrace scripts
+
+      - name: Run automated tests
+        run: >
+          python -m pytest
+          --cov=wintrace
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --junitxml=test-results.xml
+
+      - name: Verify application imports
+        run: |
+          python -c "from wintrace.api.app import app; print(app.title)"
+
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-reports
+          path: |
+            coverage.xml
+            test-results.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload native collector
+        uses: actions/upload-artifact@v4
+        with:
+          name: wintrace-native-windows-x64
+          path: native/bin/wintrace-native.exe
+          if-no-files-found: error
+          retention-days: 14

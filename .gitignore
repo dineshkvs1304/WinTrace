@@ -1,0 +1,61 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Testing and tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration
+.env
+.env.local
+
+# Runtime data
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Windows performance traces
+*.etl
+*.evtx
+*.dmp
+
+# Native build artifacts
+native/bin/*
+!native/bin/.gitkeep
+native/build/
+*.exe
+*.dll
+*.obj
+*.pdb
+*.lib
+*.ilk
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor-specific files
+.vscode/*
+!.vscode/settings.json
+coverage.xml
+test-results.xml
+*.exp
+/WinTrace/

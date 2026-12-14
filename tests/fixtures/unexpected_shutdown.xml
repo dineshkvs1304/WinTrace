@@ -1,0 +1,13 @@
+﻿<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Kernel-Power"/>
+    <EventID>41</EventID>
+    <Level>1</Level>
+    <TimeCreated SystemTime="2026-12-14T11:00:00Z"/>
+    <EventRecordID>200</EventRecordID>
+    <Channel>System</Channel>
+  </System>
+  <EventData>
+    <Data Name="BugcheckCode">0</Data>
+  </EventData>
+</Event>

@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+          content="Windows performance monitoring and diagnostics">
+    <title>WinTrace | Performance Intelligence</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="/static/js/dashboard.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">W</div>
+        <div>
+            <h1>WinTrace</h1>
+            <span>Performance Intelligence</span>
+        </div>
+    </div>
+
+    <div class="nav-label">MONITORING</div>
+
+    <nav id="navigation">
+        <button class="nav-item active" data-page="overview">Overview</button>
+        <button class="nav-item" data-page="processes">Processes</button>
+        <button class="nav-item" data-page="hardware">Hardware & Power</button>
+
+        <div class="nav-label">ANALYSIS</div>
+
+        <button class="nav-item" data-page="diagnostics">Diagnostics</button>
+        <button class="nav-item" data-page="analytics">Statistical Analysis</button>
+        <button class="nav-item" data-page="reliability">Reliability</button>
+        <button class="nav-item" data-page="recommendations">Optimization</button>
+
+        <div class="nav-label">ENGINEERING</div>
+
+        <button class="nav-item" data-page="benchmarks">Benchmarks</button>
+        <button class="nav-item" data-page="traces">ETW Traces</button>
+        <button class="nav-item" data-page="service">Collector Health</button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/docs" target="_blank" rel="noopener">API Documentation</a>
+        <span>WinTrace v0.1.0</span>
+        <span>Local Windows Diagnostics</span>
+    </div>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <div class="eyebrow">WINDOWS PERFORMANCE MONITOR</div>
+            <h2 id="page-title">System Overview</h2>
+        </div>
+
+        <div class="topbar-actions">
+            <span id="connection-status" class="status">Connecting</span>
+            <button id="refresh-button" class="button">Refresh</button>
+        </div>
+    </header>
+
+    <div class="subheader">
+        <span id="last-updated">Waiting for telemetry...</span>
+
+        <label class="refresh-toggle">
+            <input id="auto-refresh" type="checkbox" checked>
+            Auto refresh
+        </label>
+    </div>
+
+    <div id="error-banner" class="error-banner hidden"></div>
+
+    <section id="overview" class="page active">
+
+        <div class="metrics-grid">
+            <article class="metric-card">
+                <span>CPU UTILIZATION</span>
+                <strong id="cpu-value">--</strong>
+                <div class="progress"><div id="cpu-bar"></div></div>
+                <small id="cpu-detail">Waiting for data</small>
+            </article>
+
+            <article class="metric-card">
+                <span>MEMORY USAGE</span>
+                <strong id="memory-value">--</strong>
+                <div class="progress purple"><div id="memory-bar"></div></div>
+                <small id="memory-detail">Waiting for data</small>
+            </article>
+
+            <article class="metric-card">
+                <span>BATTERY</span>
+                <strong id="battery-value">--</strong>
+                <div class="progress green"><div id="battery-bar"></div></div>
+                <small id="battery-detail">Waiting for data</small>
+            </article>
+
+            <article class="metric-card">
+                <span>ACTIVE PROCESSES</span>
+                <strong id="process-count">--</strong>
+                <small id="uptime-value">System uptime unavailable</small>
+            </article>
+        </div>
+
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>System Performance</h3>
+                    <p>Historical CPU and memory utilization</p>
+                </div>
+
+                <select id="history-hours">
+                    <option value="1">Last hour</option>
+                    <option value="6">Last 6 hours</option>
+                    <option value="24">Last 24 hours</option>
+                </select>
+            </div>
+
+            <canvas id="performance-chart" aria-label="Performance chart"></canvas>
+
+            <div class="legend">
+                <span><i class="dot blue"></i>CPU</span>
+                <span><i class="dot violet"></i>Memory</span>
+            </div>
+        </article>
+
+        <div class="two-columns">
+            <article class="panel">
+                <h3>Storage Capacity</h3>
+                <div id="storage-list" class="stack"></div>
+            </article>
+
+            <article class="panel">
+                <h3>System Throughput</h3>
+                <div id="throughput-list" class="stack"></div>
+            </article>
+        </div>
+
+        <article class="panel">
+            <h3>Top CPU Processes</h3>
+            <div id="overview-processes" class="table-wrap"></div>
+        </article>
+    </section>
+
+    <section id="processes" class="page">
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Process Resource Monitor</h3>
+                    <p>Rank processes using collected Windows telemetry</p>
+                </div>
+
+                <select id="process-metric">
+                    <option value="cpu">CPU usage</option>
+                    <option value="memory">Memory usage</option>
+                    <option value="io">I/O throughput</option>
+                    <option value="threads">Thread count</option>
+                    <option value="handles">Handle count</option>
+                </select>
+            </div>
+
+            <div id="process-table" class="table-wrap"></div>
+        </article>
+    </section>
+
+    <section id="hardware" class="page">
+        <div class="two-columns">
+            <article class="panel">
+                <h3>Device Information</h3>
+                <div id="device-info" class="stack"></div>
+            </article>
+
+            <article class="panel">
+                <h3>Battery & Power</h3>
+                <div id="power-info" class="stack"></div>
+            </article>
+        </div>
+
+        <article class="panel">
+            <h3>Hardware Components</h3>
+            <div id="hardware-components" class="stack"></div>
+        </article>
+    </section>
+
+    <section id="diagnostics" class="page">
+        <article class="panel">
+            <h3>Performance Diagnostics</h3>
+            <p>Evidence-based findings from recent telemetry</p>
+            <div id="diagnostic-results" class="stack"></div>
+        </article>
+    </section>
+
+    <section id="analytics" class="page">
+        <article class="panel">
+            <h3>Statistical Analysis</h3>
+            <p>Baseline comparison and anomaly detection</p>
+            <div id="analytics-results" class="stack"></div>
+        </article>
+    </section>
+
+    <section id="reliability" class="page">
+        <article class="panel">
+            <h3>Windows Reliability Summary</h3>
+            <div id="reliability-summary" class="stack"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Recent Windows Events</h3>
+            <div id="event-table" class="table-wrap"></div>
+        </article>
+    </section>
+
+    <section id="recommendations" class="page">
+        <article class="panel">
+            <h3>Optimization Recommendations</h3>
+            <p>Read-only suggestions based on observed resource usage</p>
+            <div id="recommendation-results" class="stack"></div>
+        </article>
+    </section>
+
+    <section id="benchmarks" class="page">
+        <article class="panel">
+            <h3>Component Performance</h3>
+            <div id="benchmark-table" class="table-wrap"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Database Optimization Experiments</h3>
+            <div id="optimization-results" class="stack"></div>
+        </article>
+    </section>
+
+    <section id="traces" class="page">
+        <article class="panel">
+            <h3>ETW Trace Analysis</h3>
+            <div id="trace-table" class="table-wrap"></div>
+        </article>
+
+        <article class="panel">
+            <h3>CPU Workload Experiments</h3>
+            <div id="experiment-table" class="table-wrap"></div>
+        </article>
+    </section>
+
+    <section id="service" class="page">
+        <article class="panel">
+            <h3>Background Collection Service</h3>
+            <div id="service-summary" class="stack"></div>
+            <div id="worker-table" class="table-wrap"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Telemetry Database</h3>
+            <div id="database-info" class="stack"></div>
+        </article>
+    </section>
+
+    <footer>
+        WinTrace — Local Windows Performance Engineering
+    </footer>
+
+</main>
+</body>
+</html>

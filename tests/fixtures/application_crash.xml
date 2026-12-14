@@ -1,0 +1,17 @@
+﻿<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Application Error"/>
+    <EventID>1000</EventID>
+    <Level>2</Level>
+    <TimeCreated SystemTime="2026-12-14T10:30:00.1234567Z"/>
+    <EventRecordID>100</EventRecordID>
+    <Execution ProcessID="2000" ThreadID="3000"/>
+    <Channel>Application</Channel>
+    <Computer>TEST-DEVICE</Computer>
+  </System>
+  <EventData>
+    <Data Name="AppName">test-app.exe</Data>
+    <Data Name="ModuleName">test-module.dll</Data>
+    <Data Name="ExceptionCode">c0000005</Data>
+  </EventData>
+</Event>
